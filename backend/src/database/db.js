@@ -2,7 +2,11 @@ const Database = require('better-sqlite3');
 const path = require('path');
 
 // Connect to SQLite database
-const dbPath = path.join(__dirname, 'gitsummarizer.db');
+// DB_PATH env var lets Render (or any host) point to a writable directory.
+// Falls back to the local src/database/ folder for development.
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, 'gitsummarizer.db');
 const db = new Database(dbPath);
 
 // Create database table
