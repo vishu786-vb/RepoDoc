@@ -9,40 +9,32 @@ services:
     startCommand: npm start
     plan: free
 
-    # Persistent disk so SQLite survives deploys (free plan: 1 GB)
-    disk:
-      name: repodoc-db
-      mountPath: /data
-      sizeGB: 1
-
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 10000               # Render always exposes 10000 on free tier
+        value: 10000
       - key: DB_PATH
-        value: /data/gitsummarizer.db
+        value: /tmp/gitsummarizer.db
       - key: GITHUB_TOKEN
-        sync: false                # Set manually in Render dashboard
+        sync: false
       - key: AI_API_KEY
-        sync: false                # Set manually in Render dashboard
+        sync: false
       - key: AI_MODEL
         value: gemini-2.0-flash
       - key: AI_FALLBACK_MODEL
         value: gemini-1.5-flash
       - key: FRONTEND_URL
-        sync: false                # Set to your Render static site URL after first deploy
+        sync: false
 
   # ── Frontend: Vite static site ───────────────────────────────────────────────
   - type: web
     name: repodoc-frontend
     runtime: static
-    region: oregon
     rootDir: .
     buildCommand: npm install && npm run build
     staticPublishPath: dist
 
-    # SPA fallback: all routes serve index.html
     routes:
       - type: rewrite
         source: /*
@@ -50,4 +42,4 @@ services:
 
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false                # Set to your backend Render URL after first deploy
+        sync: false
